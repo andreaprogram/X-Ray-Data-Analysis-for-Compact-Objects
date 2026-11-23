@@ -1,3 +1,4 @@
+# 1) Useful scripts for FXT data
 ## get_event_data.py
 Input: 
 - folder containing the level 1 FXT's data
@@ -18,7 +19,8 @@ Output:
 - FXT's level 2 data files
 - grp.pha file with the src.pha, bkg.pha, src.rmf, src.arf files to be used in XSPEC.
   By default, the output files will be stored at the same directory one is executing the script at.
-
+  
+# 2) To compute flux upper limits 
 ## cts_to_flux.py
 Input: 
 - FXT-a and FXT-b grp.pha (no groupping in general)
@@ -51,9 +53,21 @@ Output:
 - X-ray upperlimit for the source 
 
 
-# Current workflow
+## Current workflow
 1) get_event_data.py
 2) file_prep.py
 3) cts_to_flux.py
 4) create_json.py
 5) upperlimit.py
+
+# 3) To calculate the flux
+## get_flux.py
+Input:
+- groupped spectrum files for FXTa and FXTb (.pha)
+- lowest and higher energy values for which to calculate the flux (keV)
+- nH  (column density in units of 1e22)
+- gamma (photon index value)
+
+Output:
+- Combined X-ray flux for given parameters
+

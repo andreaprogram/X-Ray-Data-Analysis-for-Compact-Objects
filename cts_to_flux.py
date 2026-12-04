@@ -4,6 +4,7 @@
 import glob # to search files using paths
 import argparse  # to give an argument when executing the script
 import re
+import os
 
 import xspec as xs
 
@@ -30,45 +31,54 @@ def main():
     args = parser.parse_args()
 
     def get_ctrt_to_flux(source_spec, energy_l, energy_h, nH, PhoIndex, get_unabs):
-        xs.Xset.abund = 'wilm'      #updated ISM abundances
-        xs.Fit.statMethod = 'cstat'    #statistic used for parameter estimation of a model when dealing with Poison data 
+            orig_dir = os.getcwd()
+            obs_dir = os.path.dirname(os.path.abspath(source_spec))
+            spec_name = os.path.basename(source_spec)
 
-# LOAD THE SPECTRUM OF A 'MODEL' OR FAKE SOURCE, REMOVING THE BACKGROUND AND IGNORING THE ENERGIES OUTSIDE THE RANGE OF INTEREST
-# we use the data of a fake source to estimate the effective area and response of our telescope if our source was there
-        spec = xs.Spectrum(source_spec)
-        spec.ignore('**-%.1f %.1f-**'%(energy_l, energy_h))    # ignore the energies outside energy_l - energy_h
-        spec.background = None
+            try:
+                os.chdir(obs_dir)
 
-# DEFINE THE THEORETHICAL MODEL WE WOULD EXPECT THE SOURCE SPECTRUM TO FOLLOW
+                xs.Xset.abund = 'wilm'      #updated ISM abundances
+                xs.Fit.statMethod = 'cstat'    #statistic used for parameter estimation of a model when dealing with Poison data 
 
-        model = xs.Model('tbabs*cflux*powerlaw')
-        if not get_unabs:
-            model = xs.Model('cflux*tbabs*powerlaw')
-        model.TBabs.nH.values = nH
-        model.cflux.Emin = energy_l
-        model.cflux.Emax = energy_h
-        model.cflux.lg10Flux = -6.0
-        model.powerlaw.PhoIndex = PhoIndex
-        model.powerlaw.norm = 1.0
-        model.powerlaw.norm.frozen = True       # fix the normalization of the powerlaw to 1.0
+    # LOAD THE SPECTRUM OF A 'MODEL' OR FAKE SOURCE, REMOVING THE BACKGROUND AND IGNORING THE ENERGIES OUTSIDE THE RANGE OF INTEREST
+    # we use the data of a fake source to estimate the effective area and response of our telescope if our source was there
+                spec = xs.Spectrum(spec_name)
+                spec.ignore('**-%.1f %.1f-**'%(energy_l, energy_h))    # ignore the energies outside energy_l - energy_h
+                spec.background = None
 
-# SIMULATE AN OBSERVATION WHERE THE SOURCE FOLLOWS THE MODEL DEFINED ABOVE
-        fakeit_kwargs = {}
-        fakeit_kwargs['exposure'] = 10000 #to ensure a big enough sample for the simulation
-        fakeit_kwargs['correction'] = 1.0
-        fakeit_kwargs['backExposure'] = 1.0
-        fakeit_kwargs['fileName'] = 'temp_fake.pha'
-        xs.AllData.fakeit(1, xs.FakeitSettings(**fakeit_kwargs)) #fakeit matches the modeled observation to the response of the telescope 
+    # DEFINE THE THEORETHICAL MODEL WE WOULD EXPECT THE SOURCE SPECTRUM TO FOLLOW
 
-        spec = xs.AllData(1) #loading the simulated spectrum
-        spec.ignore('**-%.1f %.1f-**'%(energy_l, energy_h))
-        spec.show()
-        model.show()
-        ctrt = spec.rate[-1]
-        flux = 10**(model.cflux.lg10Flux.values[0])
-        xs.AllModels.clear()
-        xs.AllData.clear()
-        return flux/ctrt   # return: units of flux (erg/cm^2/s) per count rate (cts/s)
+                model = xs.Model('tbabs*cflux*powerlaw')
+                if not get_unabs:
+                    model = xs.Model('cflux*tbabs*powerlaw')
+                model.TBabs.nH.values = nH
+                model.cflux.Emin = energy_l
+                model.cflux.Emax = energy_h
+                model.cflux.lg10Flux = -6.0
+                model.powerlaw.PhoIndex = PhoIndex
+                model.powerlaw.norm = 1.0
+                model.powerlaw.norm.frozen = True       # fix the normalization of the powerlaw to 1.0
+
+    # SIMULATE AN OBSERVATION WHERE THE SOURCE FOLLOWS THE MODEL DEFINED ABOVE
+                fakeit_kwargs = {}
+                fakeit_kwargs['exposure'] = 10000 #to ensure a big enough sample for the simulation
+                fakeit_kwargs['correction'] = 1.0
+                fakeit_kwargs['backExposure'] = 1.0
+                fakeit_kwargs['fileName'] = 'temp_fake.pha'
+                xs.AllData.fakeit(1, xs.FakeitSettings(**fakeit_kwargs)) #fakeit matches the modeled observation to the response of the telescope 
+
+                spec = xs.AllData(1) #loading the simulated spectrum
+                spec.ignore('**-%.1f %.1f-**'%(energy_l, energy_h))
+                spec.show()
+                model.show()
+                ctrt = spec.rate[-1]
+                flux = 10**(model.cflux.lg10Flux.values[0])
+                xs.AllModels.clear()
+                xs.AllData.clear()
+                return flux/ctrt   # return: units of flux (erg/cm^2/s) per count rate (cts/s)
+            finally:
+                os.chdir(orig_dir)
 
     results = []
     for file in args.source_groupped:

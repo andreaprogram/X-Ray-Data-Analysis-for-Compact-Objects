@@ -2,6 +2,7 @@ import subprocess
 import argparse
 import glob
 import re
+import os
 
 def main():
     parser = argparse.ArgumentParser(description='Script to get DATE-OBS, RA_OBJ, DEC_OBJ and EXPOSURE from event file')
@@ -19,6 +20,7 @@ def main():
 
     for folder in folders:
         print(f"\n--- Data folder: {folder} ---")
+        obs_dir = os.path.dirname(os.path.normpath(folder)) or '.'
 
         obs_id = (re.search(r'ep_fxt_(\d+)', folder)).group(1)
 
@@ -51,11 +53,17 @@ def main():
                 extracted_data.append(text_line)
 
             if answer == "Y":
-                with open(f'evt_data_fxt_{module}_{obs_id}_{obs_mod}_{filtr}_{sat_mode}_uf_evt_{lev}.txt', 'w') as textfile:
-                    print(module_msg, file=textfile)
-                    for line in extracted_data:
-                        print(line, file=textfile)
-                print(f"Data saved in evt_data_fxt_{module}_{obs_id}_{obs_mod}_{filtr}_{sat_mode}_uf_evt_{lev}.txt")
+                            out_path = os.path.join(
+                                obs_dir,
+                                f'evt_data_fxt_{module}_{obs_id}_{obs_mod}_{filtr}_{sat_mode}_uf_evt_{lev}.txt'
+                            )
+                            with open(out_path, 'w') as textfile:
+                                print(module_msg, file=textfile)
+                                for line in extracted_data:
+                                    print(line, file=textfile)
+                            print(f"Data saved in {out_path}")
 
 if __name__ == "__main__":
     main()
+
+# command from data_Fxt: python get_event_data.py -fol "WD40/*/ep_fxt*"

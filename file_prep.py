@@ -32,6 +32,7 @@ def main():
         print(f"No files found for path: {args.input_folder}")
 
     for folder in folders:
+        outdir = folder.rstrip('/').rsplit('/', 1)[0] if '/' in folder.rstrip('/') else '.'
         print(f"\n--- Data folder: {folder} ---")
 
         obs_id = (re.search(r'ep_fxt_(\d+)', folder)).group(1)
@@ -60,7 +61,7 @@ def main():
             fxt = [
                 "fxtchain",
                 f"indir={folder}",
-                "outdir=.",
+                f"outdir={outdir}",
                 "exitstage=2",
                 "expr=ELV>5&&COR>6&&SAA==0&&DYE_ELV>30", 
                 f"ra={args.ra}",
@@ -82,7 +83,7 @@ def main():
                 grp = [
                     "grppha",
                     f"infile=fxt_{module}_{obs_id}_{obs_mod}_{filtr}_{sat_mode}_src_{lev}.pha",     # e.g. fxt_b_06800000900_ff_01_po_src_3dc.pha
-                    f"outfile=fxt_{module}_{obs_id}_{obs_mod}_{filtr}_{sat_mode}_{lev}_grp.pha",    # e.g. fxt_b_06800000900_ff_01_po_src_3dc_grp.pha
+                    f"outfile=!fxt_{module}_{obs_id}_{obs_mod}_{filtr}_{sat_mode}_{lev}_grp.pha",    # e.g. fxt_b_06800000900_ff_01_po_src_3dc_grp.pha
                     (f"comm={group_cmd} & "
                     f"chkey BACKFILE fxt_{module}_{obs_id}_{obs_mod}_{filtr}_{sat_mode}_bkg_{lev}.pha & "
                     f"chkey RESPFILE fxt_{module}_{obs_id}_{obs_mod}_{filtr}_{sat_mode}_src_{lev}.rmf & "
@@ -92,7 +93,7 @@ def main():
                         # e.g. fxt_b_06800000900_ff_01_po_bkg_3dc.pha
                         # e.g. fxt_b_06800000900_ff_01_po_src_3dc.rmf
                 try:
-                    subprocess.run(grp, check=True)
+                    subprocess.run(grp, check=True, cwd=outdir)
                     print(" ".join(grp))
                 except subprocess.CalledProcessError as error:
                     print(f"grppha error on {pfile}. Return code: {error.returncode}")

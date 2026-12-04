@@ -1,7 +1,6 @@
-#import argparse  # to give an argument when executing the script
 import json
 import glob
-import os
+
 
 def read_reg(filepath):
     with open(filepath, "r", encoding="utf-8") as f:
@@ -11,19 +10,20 @@ def read_reg(filepath):
             cols = lines[i + 1].split()
             return int(float(cols[1])), float(cols[3])  # sum (cts), area
 
+
 def read_exp(filepath):
     with open(filepath, "r", encoding="utf-8") as f:
         for line in f:
             if line.startswith("EXPOSURE:"):
                 return float(line.split(":")[1].strip())
 
-# Function to register la data per each module
 
-def register_data(obs_dir, ep_dir, module):
-    print(f"------Register data for FXT-{module.upper()} ({obs_dir})------")
+# Function to register data per each module
+def register_data(ep_dir, module):
+    print(f"------Register data for FXT-{module.upper()}------")
     src_file = glob.glob(f"{ep_dir}/**/src*fxt_{module}.txt", recursive=True)[0]
     bkg_file = glob.glob(f"{ep_dir}/**/bkg*fxt_{module}.txt", recursive=True)[0]
-    evt_file = (glob.glob(f"evt_data_fxt_{module}_{obs_dir}_*.txt") or glob.glob(f"evt_data_fxt_{module}_*.txt"))[0]
+    evt_file = glob.glob(f"evt_data_fxt_{module}_*.txt")[0]
 
     cts_s, area_s = read_reg(src_file)
     cts_b, area_b = read_reg(bkg_file)
@@ -41,26 +41,25 @@ def register_data(obs_dir, ep_dir, module):
 
 def main():
     source_name = input("Source name: ")
+    ep_dir = glob.glob("ep_fxt*")[0]
 
-    for ep_dir in glob.glob("*/ep_fxt*"):
-        obs_dir = os.path.dirname(ep_dir)
+    data_ab = {
+        "a": register_data(ep_dir, "a"),
+        "b": register_data(ep_dir, "b")
+    }
 
-        data_ab = {
-            "a": register_data(obs_dir, ep_dir, "a"),
-            "b": register_data(obs_dir, ep_dir, "b")
-        }
+    out_json = rf'upperlimit_data_{source_name}.json'
+    with open(out_json, "w", encoding="utf-8") as file:
+        json.dump(data_ab, file, indent=4, ensure_ascii=False)
 
-        out_json = rf'{obs_dir}/upperlimit_data_{source_name}.json'
-        with open(out_json, "w", encoding="utf-8") as file:
-            json.dump(data_ab, file, indent=4, ensure_ascii=False)
+    print("Data for upper limit calculation stored in", out_json)
 
-        print("Data for upper limit calculation stored in", out_json)
+    with open(out_json, "r", encoding="utf-8") as ffile:
+        loaded_data = json.load(ffile)
 
-        with open(out_json, "r", encoding="utf-8") as ffile:
-            loaded_data = json.load(ffile)
+    print("--- JSON FILE CONTENT ---")
+    print(json.dumps(loaded_data, indent=4))
 
-        print("--- JSON FILE CONTENT ---")
-        print(json.dumps(loaded_data, indent=4))
 
 if __name__ == "__main__":
     main()

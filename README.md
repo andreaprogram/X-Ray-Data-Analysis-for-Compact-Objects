@@ -8,6 +8,7 @@ Output:
   *Can be written in a .txt file
   
 ## file_prep.py
+COMMAND: python file_prep.py -fol "OBJETO/*/ep_fxt*" -ra <RA> -dec=-<DEC> -group_min 25
 Input: 
 - folder containing the level 1 FXT's data
   
@@ -22,6 +23,7 @@ Output:
   
 # 2) To compute flux upper limits 
 ## cts_to_flux.py
+COMMAND: python cts_to_flux.py -src_grp OBJETO/*/*_grp.pha -energy_l 0.5 -energy_h 10.0 -nH <NH_1e22> -g <GAMMA>
 Input: 
 - FXT-a and FXT-b grp.pha (no groupping in general)
 - lowest and higher energy values for which to calculate the flux (keV)
@@ -33,6 +35,7 @@ Output:
 - Convertion ratio = Flux/Counts , per each module (a/b)
 
 ## create_json.py
+
 Input:
 - name of the source
 

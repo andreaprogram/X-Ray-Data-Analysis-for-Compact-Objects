@@ -1,6 +1,6 @@
 # Scripts for EP-FXT data upper limit calculation
 
-**-------------------------------- To run locally: -----------------------------------**
+**------------------------------------ To run locally: --------------------------------------------**
 ## regions_fxtchain.py
 Takes the FITS files in fxt/products and creates source and background region files for each using ds9.
 
@@ -31,7 +31,7 @@ COMMAND: *python cleaned_stats.py -fol*
 
 
 
-**------------------------------- To run in Ladon: --------------------------------**
+**------------------------------------------- To run in Ladon: ------------------------------------------------**
 ## file_prep.py
 Runs *fxtchain* using the region files generated with *regions_fxtchain.py* and groups the source spectrum .pha with its corresponding background, response, and effective area files by *grppha*. 
 

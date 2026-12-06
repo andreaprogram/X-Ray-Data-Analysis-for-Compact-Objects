@@ -81,7 +81,7 @@ Output:
   observation date
   for each module a/b
 
-COMMAND: *python create_json.py -fol *
+COMMAND: *python create_json.py -fol*
 
 ## upperlimit.py
 Input:

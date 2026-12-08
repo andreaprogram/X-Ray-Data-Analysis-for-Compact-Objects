@@ -87,7 +87,7 @@ def main():
 
                 # 3. Extraer las 6 columnas del .flux (solo flujo no absorbido: UMFLUX_CNV)
                 flux_file = sorted(glob.glob(f"{outroot}_*.flux"))[0]
-                cols = "UMFLUX_CNV,AREA,COUNTS,BG_AREA,BG_COUNTS,EXPOSURE"
+                cols = "UMFLUX_CNV,AREA,COUNTS,BG_AREA,BG_COUNTS,EXPOSURE,PSFFRAC"
                 res = subprocess.run(
                     ["dmlist", f"{flux_file}[cols {cols}]", "data,clean"],
                     capture_output=True, text=True, check=True
@@ -96,7 +96,7 @@ def main():
                     l.strip() for l in res.stdout.splitlines()
                     if l.strip() and not l.strip().startswith("#")
                 ][0]
-                ctf, area_s, cts_s, area_b, cts_b, exp = [parse_val(v) for v in line.split()]
+                ctf, area_s, cts_s, area_b, cts_b, exp, eef = [parse_val(v) for v in line.split()]
 
                 # 4. Guardar JSON dentro de la carpeta obs_id e imprimirlo
                 data = {
@@ -107,6 +107,7 @@ def main():
                     "area_b": area_b,
                     "cts_b": cts_b,
                     "exp": exp,
+                    "eef": eef
                 }
 
                 out_json = os.path.join(obs_dir, f"upperlimit_data_{source_name}.json")

@@ -19,13 +19,15 @@ def main():
 
     parser.add_argument('-pos', '--position', dest='position', required=True,
                         type=str, help='Position of the source in the format "RA DEC"')
-
+    
+    """
     parser.add_argument('-energy_l', '--energy_low', dest='energy_low', required=True,
                         type=float, help='Lowest energy value for which to calculate the flux (in keV, e.g.: 0.5)')
 
     parser.add_argument('-energy_h', '--energy_high', dest='energy_high', required=True,
                         type=float, help='Highest energy value for which to calculate the flux (in keV, e.g.: 10.0)')
 
+    """
     parser.add_argument('-nH', '--nH', dest='nH', required=True,
                         type=float, help='Assumed hydrogen column density (in units of 1e22)')
 
@@ -74,7 +76,7 @@ def main():
                     f"infile={evt_file}",
                     f"pos={args.position}",
                     f"outroot={outroot}",
-                    f"bands={args.energy_low}:{args.energy_high}:2.3",
+                    "bands=broad",
                     "regions=simple",
                     "psfmethod=arfcorr",
                     "absmodel=xstbabs.abs1",

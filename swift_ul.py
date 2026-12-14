@@ -93,12 +93,15 @@ def main():
     # Load all the data
         df = ul['ULData']
         
+        print(f"\nAll raw observations found in LSXPS for {args.position} [{len(df)} total]:")
+        raw_cols = ['ObsID', 'StartTime', 'SourceExposure', 'Total_UpperLimit', 'Total_Counts', 'Total_BGCounts']
+        with pd.option_context('display.max_rows', None, 'display.max_columns', None, 'display.width', 1000):
+            print(df[raw_cols].to_string(index=False))
+
         # Discard observations with ObsID starting with '10000', they are piled up observations + Select observations with at least 1ks of observation time on the source
         df = df[(~df['ObsID'].astype(str).str.startswith('10000')) & (df['SourceExposure'] >= 1000)]
 
         
-
-
 #2. CONVERT THE COUNT RATE UPPER LIMITS TO FLUX UPPER LIMITS USING WEBPIMMS
         print(f"\nQuerying WebPIMMS for {len(df)} observations...")
             

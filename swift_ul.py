@@ -117,7 +117,8 @@ def main():
             print(df[cols].to_string(index=False))
 
 # 3. SAVE THE UPPER LIMIT DATA TO A JSON FILE
-        df_json = df[['StartTime', 'SourceExposure', 'Total_UpperLimit', 'Unabsorbed_Flux_UL']].rename(columns={
+        df_json = df[['ObsID', 'StartTime', 'SourceExposure', 'Total_UpperLimit', 'Unabsorbed_Flux_UL']].rename(columns={
+            'ObsID': 'obs_id',
             'StartTime': 'obs_date',
             'SourceExposure': 'exposure',
             'Total_UpperLimit': 'UL',
